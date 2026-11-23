@@ -11,6 +11,33 @@ including Stack. The project is pinned to the Stackage snapshot in
 `stack.yaml` (LTS 24.64, GHC 9.10.3); Stack installs that GHC via ghcup if
 it is missing.
 
+Alternatively, if you use [Nix](https://nixos.org/) with flakes enabled,
+you need no other tooling; see "Developing with Nix" below. Stack remains
+fully supported, and the rest of this section uses Stack commands.
+
+### Developing with Nix
+
+`flake.nix` provides a dev shell with GHC 9.10, cabal-install,
+haskell-language-server, and `hspec-discover`, plus a package for the app:
+
+```
+nix develop                  # enter the dev shell
+cabal build                  # build library, executable, and tests
+cabal run movie-night -- serve
+cabal test                   # run the full test suite
+cabal test --test-options='--match "FR-8"'   # run matching tests only
+nix build                    # build and test the app; binary in ./result
+```
+
+Inside the dev shell, the `stack exec movie-night -- ...` commands below
+become `cabal run movie-night -- ...`.
+
+Nix only sees files that git tracks, so `git add` new files before
+`nix build`. Nix takes dependency versions from the nixpkgs revision
+locked in `flake.lock` (update it with `nix flake update`), not from the
+Stackage snapshot in `stack.yaml`, so the two workflows can disagree about
+versions. The Docker image and CI still build with Stack.
+
 ### Build and run
 
 ```
